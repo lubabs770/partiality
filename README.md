@@ -8,6 +8,9 @@ It's a **remote**: music plays on the machine running gooseneck, through the
 same player the TUI and `goose` CLI control. Open it on your laptop or your
 phone and they all stay in sync.
 
+<img width="5119" height="2594" alt="image" src="https://github.com/user-attachments/assets/086c6784-50fa-47fc-993c-935091772806" />
+
+
 ## Run it
 
 ```sh
