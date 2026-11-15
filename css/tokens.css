@@ -1,0 +1,121 @@
+/* Colour roles from the Metrolist canvas (Material 3, rose seed), as M3
+   system tokens. Dark is the default; light follows the system unless a
+   theme is chosen in Settings. */
+
+:root {
+  color-scheme: dark;
+  --surface: #1a1111;
+  --surface-dim: #140d0d;
+  --surface-container-low: #22191a;
+  --surface-container: #271d1d;
+  --surface-container-high: #322828;
+  --surface-container-highest: #3d3232;
+  --on-surface: #f0dede;
+  --on-surface-variant: #d7c1c1;
+  --outline: #9f8c8c;
+  --outline-variant: #524343;
+  --primary: #ffb3b5;
+  --on-primary: #561d22;
+  --primary-container: #733337;
+  --on-primary-container: #ffdada;
+  --secondary-container: #5d3f40;
+  --on-secondary-container: #ffdada;
+  --tertiary: #e6c18d;
+  --on-tertiary: #2b1e0a;
+  --tertiary-container: #5c4319;
+  --on-tertiary-container: #ffdeac;
+  --error: #ffb4ab;
+  --inverse-surface: #f0dede;
+  --inverse-on-surface: #382e2e;
+  --scrim: rgb(0 0 0 / 0.55);
+  --state-hover: rgb(240 222 222 / 0.08);
+  --state-press: rgb(240 222 222 / 0.12);
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
+  --glow: hsl(356 60% 45% / 0.22);
+
+  --font: 'Roboto Flex', 'Noto Sans Hebrew', system-ui, sans-serif;
+  --nav-w: 264px;
+  --pill-h: 80px;
+  --gutter: clamp(16px, 3vw, 40px);
+
+  /* M3 Expressive motion: springy spatial, calm effects */
+  --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --spring-soft: cubic-bezier(0.3, 1.2, 0.5, 1);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme='amoled'] {
+  --surface: #000000;
+  --surface-dim: #000000;
+  --surface-container-low: #0d0909;
+  --surface-container: #171010;
+  --surface-container-high: #221919;
+  --surface-container-highest: #2e2424;
+  --glow: hsl(356 60% 40% / 0.14);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --surface: #fff8f7;
+  --surface-dim: #e8d6d5;
+  --surface-container-low: #fff0ef;
+  --surface-container: #fceae9;
+  --surface-container-high: #f6e4e3;
+  --surface-container-highest: #f0dede;
+  --on-surface: #221919;
+  --on-surface-variant: #524343;
+  --outline: #857373;
+  --outline-variant: #d7c1c1;
+  --primary: #8f4a4d;
+  --on-primary: #ffffff;
+  --primary-container: #ffdada;
+  --on-primary-container: #733337;
+  --secondary-container: #f4dddd;
+  --on-secondary-container: #5d3f40;
+  --tertiary: #76592f;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #ffdeac;
+  --on-tertiary-container: #5c4319;
+  --error: #ba1a1a;
+  --inverse-surface: #382e2e;
+  --inverse-on-surface: #ffedec;
+  --scrim: rgb(0 0 0 / 0.32);
+  --state-hover: rgb(34 25 25 / 0.06);
+  --state-press: rgb(34 25 25 / 0.1);
+  --shadow: 0 6px 24px rgb(80 40 40 / 0.14), 0 1px 3px rgb(80 40 40 / 0.12);
+  --glow: hsl(356 70% 75% / 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --surface: #fff8f7;
+    --surface-dim: #e8d6d5;
+    --surface-container-low: #fff0ef;
+    --surface-container: #fceae9;
+    --surface-container-high: #f6e4e3;
+    --surface-container-highest: #f0dede;
+    --on-surface: #221919;
+    --on-surface-variant: #524343;
+    --outline: #857373;
+    --outline-variant: #d7c1c1;
+    --primary: #8f4a4d;
+    --on-primary: #ffffff;
+    --primary-container: #ffdada;
+    --on-primary-container: #733337;
+    --secondary-container: #f4dddd;
+    --on-secondary-container: #5d3f40;
+    --tertiary: #76592f;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #ffdeac;
+    --on-tertiary-container: #5c4319;
+    --error: #ba1a1a;
+    --inverse-surface: #382e2e;
+    --inverse-on-surface: #ffedec;
+    --scrim: rgb(0 0 0 / 0.32);
+    --state-hover: rgb(34 25 25 / 0.06);
+    --state-press: rgb(34 25 25 / 0.1);
+    --shadow: 0 6px 24px rgb(80 40 40 / 0.14), 0 1px 3px rgb(80 40 40 / 0.12);
+    --glow: hsl(356 70% 75% / 0.35);
+  }
+}

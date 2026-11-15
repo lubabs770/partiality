@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1111">
+<title>partiality</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffb3b5' d='M16 1c2.6 0 3.6 3 6 3.9s5.2-.7 6.9 1.2.2 4.8 1.1 7.2S33 17.4 32 20s-4 2.6-5.4 4.6-.6 5.5-3 6.6-4.5-1.4-7.1-1.4-4.6 2.5-7.1 1.4-1.6-4.6-3-6.6S-1 22.6 0 20s3-3.2 3.1-5.8S0 9 2.1 7.1 6.5 4.9 9 4 13.4 1 16 1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Noto+Sans+Hebrew:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/shapes.css">
+<link rel="stylesheet" href="css/components.css">
+<script>
+  // apply the saved theme before first paint
+  try { const t = localStorage.getItem('partiality.theme'); if (t && t !== 'auto') document.documentElement.dataset.theme = t;
+    if (localStorage.getItem('partiality.navCollapsed')) document.documentElement.classList.add('nav-collapsed'); } catch {}
+</script>
+</head>
+<body>
+<div class="app">
+  <nav id="nav" aria-label="Main"></nav>
+  <main id="main">
+    <div id="topbar"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<section id="pill" aria-label="Now playing"></section>
+<section id="full" aria-label="Player" hidden></section>
+<div id="toasts"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
