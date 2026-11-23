@@ -29,3 +29,8 @@ export function match(path) {
 export const go = (path) => { location.hash = path; };
 
 export const link = (path) => '#' + path;
+
+// openArtist: the side panel claims artist links on wide screens; elsewhere it's a page.
+let artistOpener = null;
+export const setArtistOpener = (fn) => { artistOpener = fn; };
+export const openArtist = (id) => artistOpener?.(id) || go('/artist/' + encodeURIComponent(id));

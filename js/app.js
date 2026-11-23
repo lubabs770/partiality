@@ -5,6 +5,7 @@ import { connect, state, on } from './state.js';
 import { route, current, match, go } from './router.js';
 import { installShapes } from './shapes.js';
 import { mountPlayer } from './player.js';
+import { mountSide, show as showSide } from './side.js';
 import { applyTheme } from './theme.js';
 import { toast } from './toast.js';
 
@@ -121,6 +122,7 @@ function buildTopbar() {
 // ---- render --------------------------------------------------------------------------
 
 let renderToken = 0;
+const scrolls = new Map(); // hash -> where #main was scrolled, so Back returns to the same spot
 
 async function render() {
   const token = ++renderToken;
@@ -143,7 +145,7 @@ async function render() {
     host.classList.remove('enter');
     void host.offsetWidth; // restart the entrance animation
     host.classList.add('enter');
-    if (!params.has('keep')) document.getElementById('main').scrollTo({ top: 0 });
+    if (!params.has('keep')) document.getElementById('main').scrollTo({ top: scrolls.get(location.hash || '#/') ?? 0 });
   } catch (e) {
     clearTimeout(slow);
     if (token !== renderToken) return;
@@ -159,10 +161,14 @@ async function render() {
 
 buildNav();
 buildTopbar();
-mountPlayer(document.getElementById('pill'), document.getElementById('full'));
+mountPlayer(document.getElementById('pill'), document.getElementById('full'), () => showSide('now'));
+mountSide(document.getElementById('side'));
 connect();
 on('download_done', (r) => toast(`Downloads finished: ${r.downloaded} new, ${r.skipped} already there${r.failed ? `, ${r.failed} failed` : ''}`, r.failed ? 'error' : 'info'));
-addEventListener('hashchange', render);
+addEventListener('hashchange', (e) => {
+  scrolls.set(new URL(e.oldURL).hash || '#/', document.getElementById('main').scrollTop);
+  render();
+});
 render();
 
 // expose for debugging in the console

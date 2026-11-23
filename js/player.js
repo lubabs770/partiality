@@ -9,6 +9,12 @@ import { popover } from './ui.js';
 const REPEAT_NEXT = { off: 'all', all: 'one', one: 'off' };
 const REPEAT_ICON = { off: 'repeat', all: 'repeat_on', one: 'repeat_one_on' };
 
+function syncPlay(btn, idle, paused) {
+  btn.classList.toggle('paused', idle || !!paused);
+  btn.firstChild.textContent = idle || paused ? 'play_arrow' : 'pause';
+  btn.setAttribute('aria-label', idle || paused ? 'Play' : 'Pause');
+}
+
 function controls(big = false) {
   const playBtn = h('button', {
     type: 'button', class: 'play-morph' + (big ? ' big' : ''), 'aria-label': 'Play',
@@ -57,7 +63,7 @@ function volumePopover(anchor) {
     icon('volume_down'), range, label));
 }
 
-function extras() {
+function extras({ links = true } = {}) {
   const repeat = iconButton('repeat', 'Repeat: off', () => {
     const m = REPEAT_NEXT[state.now.repeat || 'off'];
     patchNow({ repeat: m });
@@ -74,7 +80,7 @@ function extras() {
     repeat.title = 'Repeat: ' + m;
     repeat.classList.toggle('on', m !== 'off');
   };
-  return { el: h('div', { class: 'extras' }, lyrics, queue, vol, repeat, shuffle), update };
+  return { el: h('div', { class: 'extras' }, links ? [lyrics, queue] : null, vol, repeat, shuffle), update };
 }
 
 function info(onOpen) {
@@ -93,8 +99,9 @@ function info(onOpen) {
   return { el: h('div', { class: 'pill-info' }, cover, h('div', { class: 'pill-text' }, title, sub)), update, cover };
 }
 
-export function mountPlayer(pillHost, fullHost) {
-  const open = () => openFull(fullHost);
+// mountPlayer: openHook may claim the "open player" action (the side panel does on wide screens).
+export function mountPlayer(pillHost, fullHost, openHook) {
+  const open = () => openHook?.() || openFull(fullHost);
   const i = info(open);
   const c = controls();
   const s = scrubber();
@@ -110,9 +117,7 @@ export function mountPlayer(pillHost, fullHost) {
     document.body.classList.toggle('paused', idle || !!n.paused);
     // tint the page glow by what's playing
     if (!idle && n.track?.title) document.documentElement.style.setProperty('--glow', `hsl(${hue(n.track.album || n.track.title)} 55% 50% / 0.2)`);
-    c.playBtn.classList.toggle('paused', idle || !!n.paused);
-    c.playBtn.firstChild.textContent = idle || n.paused ? 'play_arrow' : 'pause';
-    c.playBtn.setAttribute('aria-label', idle || n.paused ? 'Play' : 'Pause');
+    syncPlay(c.playBtn, idle, n.paused);
     i.update();
     x.update();
   };
@@ -131,43 +136,46 @@ export function mountPlayer(pillHost, fullHost) {
   mountFull(fullHost);
 }
 
-// ---- full-screen player -----------------------------------------------------------
+// ---- now playing: big art, title, scrubber, transport (full-screen player and side panel)
 
-let fullSync;
-
-function mountFull(host) {
-  const close = iconButton('expand_more', 'Close player', () => closeFull(host), { class: 'icon-btn close' });
+export function nowPlaying(opts = {}) {
   const cover = h('div', { class: 'full-art' });
   const title = h('h2', { class: 'full-title' });
   const sub = h('a', { class: 'full-sub' });
   const c = controls(true);
   const s = scrubber();
-  const x = extras();
-  host.replaceChildren(h('div', { class: 'full-inner' },
-    close, cover, h('div', { class: 'full-meta' }, title, sub), s.el, c.el, x.el));
-  addEventListener('hashchange', () => { if (!host.hidden) closeFull(host); });
-  fullSync = () => {
+  const x = extras(opts);
+  const el = h('div', { class: 'np' }, cover, h('div', { class: 'full-meta' }, title, sub), s.el, c.el, x.el);
+  let shown;
+  const sync = () => {
     const n = state.now, t = n.track || {};
     const idle = !n.running || n.idle;
-    cover.replaceChildren(art(idle ? '' : t.thumb, t.title || '', 'sunny'));
+    const key = idle ? '' : `${t.thumb}|${t.title}`;
+    if (key !== shown) { shown = key; cover.replaceChildren(art(idle ? '' : t.thumb, t.title || '', 'sunny')); }
     cover.classList.toggle('paused', idle || !!n.paused);
     title.replaceChildren(bidi(idle ? 'Nothing playing' : t.title || n.media_title || ''));
     sub.replaceChildren(bidi(idle ? '' : t.artist || ''));
-    if (t.artist_id) sub.href = link('/artist/' + encodeURIComponent(t.artist_id));
-    c.playBtn.classList.toggle('paused', idle || !!n.paused);
-    c.playBtn.firstChild.textContent = idle || n.paused ? 'play_arrow' : 'pause';
-    c.playBtn.setAttribute('aria-label', idle || n.paused ? 'Play' : 'Pause');
+    if (t.artist_id && !idle) sub.href = link('/artist/' + encodeURIComponent(t.artist_id)); else sub.removeAttribute('href');
+    syncPlay(c.playBtn, idle, n.paused);
     x.update();
   };
-  on('now', fullSync);
-  const tick = () => { if (!host.hidden) s.update(); requestAnimationFrame(tick); };
+  on('now', sync);
+  on('connection', sync);
+  sync();
+  const tick = () => { if (el.offsetParent) s.update(); requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
+  return el;
+}
+
+function mountFull(host) {
+  const close = iconButton('expand_more', 'Close player', () => closeFull(host), { class: 'icon-btn close' });
+  host.replaceChildren(h('div', { class: 'full-inner' }, close, nowPlaying()));
+  addEventListener('hashchange', () => { if (!host.hidden) closeFull(host); });
 }
 
 function openFull(host) {
   host.hidden = false;
   document.body.classList.add('full-open');
-  fullSync?.();
   host.querySelector('.close')?.focus();
   addEventListener('keydown', escClose);
 }

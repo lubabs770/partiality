@@ -56,7 +56,7 @@ export default async function artist({ id }, params) {
       related: () => grid('artists', a.related.map((r) => artistCard({ ...r, meta: r.subtitle }))),
     }[key]();
     panel.replaceChildren(body);
-    history.replaceState(null, '', `#/artist/${encodeURIComponent(id)}?tab=${key}`);
+    if (!params.has('panel')) history.replaceState(null, '', `#/artist/${encodeURIComponent(id)}?tab=${key}`);
   };
   const first = sections.find((s) => s.key === params.get('tab'))?.key || sections[0].key;
   const page = h('div', { class: 'page' }, hero, tabs(sections, first, show), panel);

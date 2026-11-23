@@ -40,4 +40,9 @@ export const shapes = {
 
 export function installShapes(root = document.documentElement) {
   for (const [name, poly] of Object.entries(shapes)) root.style.setProperty(`--shape-${name}`, poly);
+  const style = document.createElement('style');
+  style.textContent = `@keyframes morph {
+    0%, 100% { clip-path: ${shapes.cookie9}; } 25% { clip-path: ${shapes.sunny}; }
+    50% { clip-path: ${shapes.clover}; } 75% { clip-path: ${shapes.squircle}; } }`;
+  document.head.append(style);
 }

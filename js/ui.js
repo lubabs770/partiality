@@ -3,7 +3,7 @@
 import { h, icon, iconButton, art, bidi, fmtTime } from './dom.js';
 import { api, act } from './api.js';
 import { state, on } from './state.js';
-import { link, go } from './router.js';
+import { link, go, openArtist } from './router.js';
 
 // ---- popover menu -------------------------------------------------------------
 
@@ -116,7 +116,7 @@ export function trackRow(song, { index, play, showArt = true, showArtist = true,
       { icon: 'playlist_play', label: 'Play next', run: () => act(() => api.play({ songs: [song] }, 'next'), 'Playing next') },
       { icon: 'queue_music', label: 'Add to queue', run: () => act(() => api.play({ songs: [song] }, 'append'), 'Added to queue') },
       { icon: 'download', label: 'Download', run: () => act(() => api.download({ songs: [song] }), 'Download started') },
-      song.artist_id ? { icon: 'person', label: 'Go to artist', run: () => go('/artist/' + encodeURIComponent(song.artist_id)) } : null,
+      song.artist_id ? { icon: 'person', label: 'Go to artist', run: () => openArtist(song.artist_id) } : null,
       song.album_id ? { icon: 'album', label: 'Go to album', run: () => go('/album/' + encodeURIComponent(song.album_id)) } : null,
       ...extra,
     ])));

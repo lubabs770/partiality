@@ -76,14 +76,10 @@
   display: block;
   width: 48px; height: 48px;
   background: var(--primary);
+  clip-path: var(--shape-cookie9);
   animation: morph 2.4s var(--spring-soft) infinite, spin 2.4s linear infinite;
 }
-@keyframes morph {
-  0%, 100% { clip-path: var(--shape-cookie9); }
-  25% { clip-path: var(--shape-sunny); }
-  50% { clip-path: var(--shape-clover); }
-  75% { clip-path: var(--shape-squircle); }
-}
+/* @keyframes morph is written by shapes.js with literal polygons: Firefox won't animate var() there */
 @keyframes spin { to { transform: rotate(1turn); } }
 
 .radio-shape {
