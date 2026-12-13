@@ -684,7 +684,7 @@ body.full-open #pill { visibility: hidden; }
 .az-rail.scrubbing .az-bubble { display: grid; animation: pop 200ms var(--spring); }
 
 /* ---- settings: technical options folded away -------------------------------- */
-details.advanced { margin-top: 32px; }
+details.advanced[open] { display: flex; flex-direction: column; gap: 32px; }
 details.advanced > summary { cursor: pointer; font-size: 18px; font-weight: 600; color: var(--on-surface-variant); padding: 12px 0; }
 
 /* ---- first visit: three big ways in ----------------------------------------- */

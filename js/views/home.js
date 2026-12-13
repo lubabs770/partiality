@@ -40,7 +40,7 @@ export default async function home() {
       h('p', { class: 'welcome-lead' }, 'Welcome! Pick one to start listening.'),
       h('div', { class: 'welcome' },
         tile('search', 'Find a singer', 'Type a name at the top of the page', () => document.querySelector('.searchbar input')?.focus()),
-        tile('shuffle', 'Play something popular', 'Starts music right away', () => famous.length && act(() => api.radio(famous[Math.floor(Math.random() * famous.length)].id), 'Starting the music…')),
+        famous.length ? tile('shuffle', 'Play something popular', 'Starts music right away', () => act(() => api.radio(famous[Math.floor(Math.random() * famous.length)].id), 'Starting the music…')) : null,
         tile('star', 'See all singers', 'Browse everyone, by style', () => go('/artists'))),
       section('Popular artists', null, grid('artists', famous.map(artistCard))));
   }
