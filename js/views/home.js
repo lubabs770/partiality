@@ -1,4 +1,4 @@
-import { h, section, empty } from '../dom.js';
+import { h, icon, section } from '../dom.js';
 import { api, act } from '../api.js';
 import { chips, albumCard, artistCard, grid, trackRow, outlined } from '../ui.js';
 import { go } from '../router.js';
@@ -33,8 +33,15 @@ export default async function home() {
   }
   if (!picks.length && !data.artists.length) {
     const famous = await api.search({ tag: 'famous', limit: 18 });
+    // first visit: three big ways in, no jargon
+    const tile = (ic, title, text, onclick) => h('button', { type: 'button', class: 'welcome-tile', onclick },
+      h('span', { class: 'welcome-icon' }, icon(ic)), h('strong', {}, title), h('span', {}, text));
     out.append(
-      empty('waving_hand', 'Nothing played yet. Start with someone popular:'),
+      h('p', { class: 'welcome-lead' }, 'Welcome! Pick one to start listening.'),
+      h('div', { class: 'welcome' },
+        tile('search', 'Find a singer', 'Type a name at the top of the page', () => document.querySelector('.searchbar input')?.focus()),
+        tile('shuffle', 'Play something popular', 'Starts music right away', () => famous.length && act(() => api.radio(famous[Math.floor(Math.random() * famous.length)].id), 'Starting the music…')),
+        tile('star', 'See all singers', 'Browse everyone, by style', () => go('/artists'))),
       section('Popular artists', null, grid('artists', famous.map(artistCard))));
   }
   return out;
