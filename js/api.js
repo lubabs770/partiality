@@ -11,11 +11,20 @@ async function call(method, path, body) {
   let data = null;
   try { data = await res.json(); } catch { /* empty body */ }
   if (!res.ok) {
-    const err = new Error(data?.error || `${res.status} ${res.statusText}`);
+    const err = new Error(plain(data?.error || `${res.status} ${res.statusText}`));
     err.status = res.status;
     throw err;
   }
   return data;
+}
+
+// plain keeps sentences meant for people and swaps tool output (yt-dlp,
+// HTTP, Go errors) for a kind one. The raw text stays in the console.
+const technical = /yt-dlp|youtube-dl|ERROR|\[\w+\]|exit status|https?:|dial tcp|errno|traceback|context canceled|^\d{3} |\n/i;
+export function plain(msg) {
+  if (!msg || !technical.test(msg)) return msg;
+  console.warn(msg);
+  return 'Something went wrong. Try again in a minute.';
 }
 
 export const get = (path) => call('GET', path);

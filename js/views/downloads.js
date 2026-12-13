@@ -1,5 +1,5 @@
 import { h, icon, iconButton, bidi, empty, section } from '../dom.js';
-import { api, act } from '../api.js';
+import { api, act, plain } from '../api.js';
 import { live, state } from '../state.js';
 
 const mb = (b) => (b / 1e6).toFixed(1) + ' MB';
@@ -15,7 +15,7 @@ export default async function downloads() {
         h('span', { class: 'row-icon' }, icon(e.error ? 'error' : e.done ? 'download_done' : 'downloading')),
         h('span', { class: 'row-text' },
           h('span', { class: 'row-title' }, bidi(e.song.title)),
-          h('span', { class: 'row-meta' }, e.error || (e.skipped ? 'already downloaded' : e.done ? 'done' : `${Math.round(e.percent)}%`))),
+          h('span', { class: 'row-meta' }, plain(e.error) || (e.skipped ? 'already downloaded' : e.done ? 'done' : `${Math.round(e.percent)}%`))),
         h('progress', { max: '100', value: String(e.done ? 100 : e.percent), 'aria-label': 'Progress' }))))) : '');
   };
 

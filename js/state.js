@@ -2,6 +2,9 @@
 // now-playing pill and every page. Position is interpolated between the
 // server's 1 s ticks so progress bars move smoothly.
 
+import { toast } from './toast.js';
+import { plain } from './api.js';
+
 const listeners = new Map(); // type -> Set<fn>
 
 export const state = {
@@ -56,6 +59,8 @@ export function patchNow(patch) {
   emit('now', state.now);
 }
 
+let lastFail; // seq of the last stream failure seen
+
 export function connect() {
   const es = new EventSource('/api/events');
   es.addEventListener('open', () => { state.connected = true; emit('connection', true); });
@@ -65,6 +70,10 @@ export function connect() {
       const data = JSON.parse(ev.data);
       if (type === 'now') {
         const prevId = state.now.video_id;
+        // a song the player couldn't stream: say so once (not for one from before this page)
+        const fail = data.failed?.seq ?? 0;
+        if (lastFail !== undefined && fail && fail !== lastFail) toast(plain(data.failed.message), 'error');
+        lastFail = fail;
         state.now = data;
         state.nowAt = performance.now();
         if (prevId !== data.video_id) emit('track', data);
