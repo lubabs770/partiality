@@ -8,6 +8,7 @@ import { mountPlayer } from './player.js';
 import { mountSide, show as showSide } from './side.js';
 import { applyTheme } from './theme.js';
 import { toast } from './toast.js';
+import { plain } from './api.js';
 
 installShapes();
 applyTheme();
@@ -58,7 +59,7 @@ function buildNav() {
     h('button', { type: 'button', id: 'brand', class: 'brand', 'aria-controls': 'nav',
         onclick: () => setCollapsed(!document.documentElement.classList.contains('nav-collapsed')) },
       h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, icon('graphic_eq')),
-      h('span', { class: 'brand-name' }, 'partiality')),
+      h('span', { class: 'brand-name' }, 'Gooseneck')),
     h('ul', { class: 'nav-list' },
       NAV.map(([path, ic, label]) => h('li', { class: MOBILE.has(path) ? 'mobile' : '' },
         h('a', { class: 'nav-item', href: '#' + path, title: label, dataset: { path } },
@@ -68,7 +69,7 @@ function buildNav() {
   on('connection', (ok) => {
     const el = document.getElementById('conn');
     el.classList.toggle('ok', ok);
-    el.lastChild.textContent = ok ? 'Connected to goose' : 'Reconnecting…';
+    el.lastChild.textContent = ok ? 'Ready' : 'Reconnecting to the player…';
   });
   let saved = false;
   try { saved = !!localStorage.getItem(COLLAPSE_KEY); } catch { /* private mode */ }
@@ -87,7 +88,7 @@ function markNav(path) {
 // ---- search bar --------------------------------------------------------------------
 
 function buildTopbar() {
-  const input = h('input', { type: 'search', placeholder: 'Search artists', 'aria-label': 'Search artists', autocomplete: 'off', spellcheck: 'false' });
+  const input = h('input', { type: 'search', placeholder: 'Search for a singer', 'aria-label': 'Search for a singer', autocomplete: 'off', spellcheck: 'false' });
   let t;
   input.addEventListener('input', () => {
     input.parentElement.classList.toggle('has-text', !!input.value);
@@ -150,7 +151,7 @@ async function render() {
     clearTimeout(slow);
     if (token !== renderToken) return;
     console.error(e);
-    clear(host).append(empty('cloud_off', e.message || 'Something went wrong.',
+    clear(host).append(empty('cloud_off', plain(e.message) || 'This page didn’t load. Try again in a moment.',
       h('button', { type: 'button', class: 'btn tonal', onclick: render }, icon('refresh'), 'Try again')));
   } finally {
     if (token === renderToken) host.removeAttribute('aria-busy');
@@ -164,7 +165,7 @@ buildTopbar();
 mountPlayer(document.getElementById('pill'), document.getElementById('full'), () => showSide('now'));
 mountSide(document.getElementById('side'));
 connect();
-on('download_done', (r) => toast(`Downloads finished: ${r.downloaded} new, ${r.skipped} already there${r.failed ? `, ${r.failed} failed` : ''}`, r.failed ? 'error' : 'info'));
+on('download_done', (r) => toast(`Downloads finished: ${r.downloaded} saved${r.skipped ? `, ${r.skipped} you already had` : ''}${r.failed ? `, ${r.failed} couldn’t be saved` : ''}`, r.failed ? 'error' : 'info'));
 addEventListener('hashchange', (e) => {
   scrolls.set(new URL(e.oldURL).hash || '#/', document.getElementById('main').scrollTop);
   render();

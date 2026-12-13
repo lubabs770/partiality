@@ -93,7 +93,7 @@ function info(onOpen) {
     cover.querySelector('.art')?.remove();
     cover.append(art(idle ? '' : t.thumb, t.title || '', 'round'));
     title.replaceChildren(bidi(idle ? 'Nothing playing' : (t.title || state.now.media_title || '…')));
-    sub.replaceChildren(bidi(idle ? (state.connected ? 'Pick something to play' : 'Connecting to goose serve…') : (t.artist || '')));
+    sub.replaceChildren(bidi(idle ? (state.connected ? 'Pick something to play' : 'Starting the music player…') : (t.artist || '')));
     if (t.artist_id && !idle) sub.href = link('/artist/' + encodeURIComponent(t.artist_id)); else sub.removeAttribute('href');
   };
   return { el: h('div', { class: 'pill-info' }, cover, h('div', { class: 'pill-text' }, title, sub)), update, cover };
